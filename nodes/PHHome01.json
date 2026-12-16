@@ -1,0 +1,7 @@
+{
+  "v": 1,
+  "alg": "aes-256-cbc-hmac-sha256",
+  "iv": "u5hDInRGJZnIVWsYVTc1Kw==",
+  "ct": "dzPSOGjFe5m9Y7t8pkQWSnM1njuPg/k5lPGJO99W/0YNqDx8eBSa6HRmUWLl6QGBOr/wevm4DlWPu43doQ/9vjoT+zlpaTYAREP8EZ4lAUK17ECPKEuD0InkZmGb0CUMn/PRiurT6eA5d1CmJuZNSxf0uPuRXszLQTekGmhZsAM=",
+  "mac": "SGyfCxsI0/Wu/OMfjiJDDzN7DylKDofTF7ARSy4ycqE="
+}

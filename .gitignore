@@ -1,0 +1,17 @@
+# Strictly block any plaintext secrets, keys, configs, or credentials from being committed
+*.key
+*.pem
+*.secret
+*.env
+.env*
+deploy-info.json
+sync.json
+*.toml
+*.yaml
+*.yml
+*.zip
+*.tar.gz
+*.bat
+*.exe
+__pycache__/
+*.py[cod]
