@@ -92,14 +92,32 @@ def _git_push(node_name: str) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="加密发布或校验 nodes/<NodeName>.json")
+    parser = argparse.ArgumentParser(description="加密发布或校验 nodes/<NodeName>.json（支持同时同步 HomeNode + RustDesk 中继）")
     parser.add_argument("--node", required=True, help="节点名称，例如 PHHome01")
+    parser.add_argument("--rustdesk-id-server", default="", help="可选：更新 RustDesk ID 服务器（如 1.2.3.4:36116）")
+    parser.add_argument("--rustdesk-relay-server", default="", help="可选：更新 RustDesk 中继服务器（如 1.2.3.4:36117）")
+    parser.add_argument("--rustdesk-key", default="", help="可选：更新 RustDesk 服务器公钥（Key）")
     parser.add_argument("--push", action="store_true", help="加密写入后自动 git commit 并 push 到 GitHub")
     parser.add_argument("--verify", action="store_true", help="仅验签并解密核对现有 nodes/<NodeName>.json")
     args = parser.parse_args()
 
     info_path = PARENT_DIR / "output" / args.node / "deploy-info.json"
     spec = _load_or_init_spec(info_path)
+
+    rd_updated = False
+    if args.rustdesk_id_server.strip():
+        spec.rustdesk_id_server = args.rustdesk_id_server.strip()
+        rd_updated = True
+    if args.rustdesk_relay_server.strip():
+        spec.rustdesk_relay_server = args.rustdesk_relay_server.strip()
+        rd_updated = True
+    if args.rustdesk_key.strip():
+        spec.rustdesk_key = args.rustdesk_key.strip()
+        rd_updated = True
+    if rd_updated:
+        with open(str(info_path), "w", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(spec.to_dict(), indent=2, ensure_ascii=False) + "\n")
+
     target = REPO_DIR / "nodes" / "{}.json".format(spec.name)
 
     if args.verify:
@@ -117,10 +135,21 @@ def main() -> None:
         tunnel_port=spec.tunnel_port,
         reality_port=spec.reality_port,
         sync_key_hex=spec.sync_key,
+        rustdesk_id_server=spec.rustdesk_id_server,
+        rustdesk_relay_server=spec.rustdesk_relay_server,
+        rustdesk_key=spec.rustdesk_key,
     )
 
     # Hard safety guard: never allow plaintext IP or token inside ciphertext file
-    for forbidden in (spec.vps_ip, spec.frp_token, spec.sync_key, spec.reality_private_key):
+    for forbidden in (
+        spec.vps_ip,
+        spec.frp_token,
+        spec.sync_key,
+        spec.reality_private_key,
+        spec.rustdesk_id_server,
+        spec.rustdesk_relay_server,
+        spec.rustdesk_key,
+    ):
         if forbidden and forbidden in ciphertext_json:
             raise RuntimeError("Safety abort: detected plaintext secret in output!")
 
